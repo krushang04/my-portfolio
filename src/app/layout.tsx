@@ -30,9 +30,17 @@ async function getSiteSettings() {
   }
 }
 
+async function getProfile() {
+  try {
+    return await prisma.profile.findFirst();
+  } catch {
+    return null;
+  }
+}
+
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSiteSettings();
-  
+  const [settings, profile] = await Promise.all([getSiteSettings(), getProfile()]);
+
   return {
     title: {
       default: settings?.title || "Krushang Parmar | Portfolio",
@@ -42,7 +50,7 @@ export async function generateMetadata(): Promise<Metadata> {
     keywords: settings?.keywords?.split(',').map(k => k.trim()) || [],
     authors: [{ name: "Krushang Parmar" }],
     icons: {
-      icon: '/profile.png'
+      icon: profile?.avatarUrl || '/profile.png'
     }
   };
 }
