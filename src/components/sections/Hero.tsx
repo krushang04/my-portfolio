@@ -73,7 +73,7 @@ const Hero = ({
                   <AnimatedGradientText text={lastName} className="text-5xl sm:text-5xl md:text-7xl whitespace-nowrap" />
                 )}
               </h1>
-              <p className="text-sm sm:text-base md:text-lg text-gray-600 dark:text-gray-300 mb-7 max-w-2xl">
+              <p className="text-sm sm:text-base md:text-lg text-gray-600 dark:text-gray-300 mb-7 max-w-2xl whitespace-pre-line">
                 {description}
               </p>
               
