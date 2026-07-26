@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import ContentContainer from '@/components/layout/ContentContainer';
 import { ChevronRight, ChevronDown } from "lucide-react";
 import Image from "next/image";
@@ -14,27 +14,15 @@ type CompanyGroup = {
   roles: ExperienceProps['experiences'];
 };
 
-const Experience = () => {
-  const [expandedCompanies, setExpandedCompanies] = useState<Set<string>>(new Set());
-  const [expandedRoles, setExpandedRoles] = useState<Set<string>>(new Set());
-  const [experiences, setExperiences] = useState<ExperienceProps['experiences']>([]);
-
-  useEffect(() => {
-    const fetchExperiences = async () => {
-      try {
-        const response = await fetch('/api/experience');
-        const data = await response.json();
-        setExperiences(data);
-        if (data.length > 0) {
-          setExpandedCompanies(new Set([data[0].company]));
-          setExpandedRoles(new Set([data[0].id]));
-        }
-      } catch (error) {
-        console.error('Error fetching experiences:', error);
-      }
-    };
-    fetchExperiences();
-  }, []);
+const Experience = ({ experiences }: ExperienceProps) => {
+  // Expand the first company/role by default so the content is present in the
+  // server-rendered HTML (crawlable), while expand/collapse stays interactive.
+  const [expandedCompanies, setExpandedCompanies] = useState<Set<string>>(
+    () => (experiences.length > 0 ? new Set([experiences[0].company]) : new Set())
+  );
+  const [expandedRoles, setExpandedRoles] = useState<Set<string>>(
+    () => (experiences.length > 0 ? new Set([experiences[0].id]) : new Set())
+  );
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);

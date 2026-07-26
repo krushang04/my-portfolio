@@ -12,9 +12,16 @@ interface ProfileContextType {
 
 const ProfileContext = createContext<ProfileContextType | undefined>(undefined);
 
-export function ProfileProvider({ children }: { children: ReactNode }) {
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState(true);
+export function ProfileProvider({
+  children,
+  initialProfile = null,
+}: {
+  children: ReactNode;
+  initialProfile?: Profile | null;
+}) {
+  const [profile, setProfile] = useState<Profile | null>(initialProfile);
+  // If the server already provided the profile, we're not loading on mount.
+  const [loading, setLoading] = useState(initialProfile === null);
   const [error, setError] = useState<Error | null>(null);
 
   const fetchProfile = async () => {
@@ -32,7 +39,11 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    fetchProfile();
+    // Server already seeded the profile — skip the redundant client fetch.
+    if (initialProfile === null) {
+      fetchProfile();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

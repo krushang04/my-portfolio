@@ -5,6 +5,7 @@ import ClientLayout from "@/components/layout/ClientLayout";
 import { Toaster } from 'sonner';
 import AuthProvider from "@/components/providers/AuthProvider";
 import prisma from "@/lib/prisma";
+import { Profile } from "@/lib/api";
 import { Analytics } from "@vercel/analytics/react";
 
 const geistSans = Geist({
@@ -61,8 +62,14 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const settings = await getSiteSettings();
-  
+  const [settings, profile] = await Promise.all([getSiteSettings(), getProfile()]);
+
+  // Serialize the Prisma record into a plain object (Date -> string) so it can
+  // safely cross the server/client boundary and match the client Profile type.
+  const initialProfile = profile
+    ? (JSON.parse(JSON.stringify(profile)) as Profile)
+    : null;
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body
@@ -72,7 +79,7 @@ export default async function RootLayout({
       >
         <AuthProvider>
           <Toaster position="bottom-right" theme="system" />
-          <ClientLayout>
+          <ClientLayout initialProfile={initialProfile}>
             {children}
           </ClientLayout>
           <Analytics />

@@ -2,6 +2,7 @@
 
 import { ThemeProvider } from "next-themes";
 import { ProfileProvider, useProfile } from "@/lib/context/ProfileContext";
+import { Profile } from "@/lib/api";
 import { ToastProvider } from "@/components/ui/use-toast";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -50,9 +51,10 @@ function ContentWithLoading({ children }: { children: React.ReactNode }) {
 
 interface ClientLayoutProps {
   children: React.ReactNode;
+  initialProfile?: Profile | null;
 }
 
-export default function ClientLayout({ children }: ClientLayoutProps) {
+export default function ClientLayout({ children, initialProfile = null }: ClientLayoutProps) {
   const pathname = usePathname();
   const isAdminPage = pathname?.startsWith('/admin');
 
@@ -65,7 +67,7 @@ export default function ClientLayout({ children }: ClientLayoutProps) {
         enableSystem
         storageKey="portfolio-admin-theme"
       >
-        <ProfileProvider>
+        <ProfileProvider initialProfile={initialProfile}>
           <ToastProvider>
             <Suspense fallback={null}>
               <NProgressClient />
@@ -87,7 +89,7 @@ export default function ClientLayout({ children }: ClientLayoutProps) {
       enableSystem
       storageKey="portfolio-public-theme"
     >
-      <ProfileProvider>
+      <ProfileProvider initialProfile={initialProfile}>
         <ToastProvider>
           <ContentWithLoading>
             <Navbar isAdmin={false} />

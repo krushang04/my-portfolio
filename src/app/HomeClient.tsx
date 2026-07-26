@@ -6,13 +6,14 @@ import Education from "@/components/sections/Education";
 import Skills from "@/components/sections/Skills";
 import Hero from "@/components/sections/Hero";
 import Quotes from "@/components/sections/Quotes";
-import { EducationItem, Quote } from "@/lib/types";
+import { EducationItem, Quote, Experience as ExperienceType } from "@/lib/types";
 import { Project, GeneralSkill, Profile } from "@/lib/api";
 
 interface HomeClientProps {
   profile: Profile | null;
   projects: Project[];
   skills: GeneralSkill[];
+  experience: ExperienceType[];
   education: EducationItem[];
   randomQuote: Quote | null;
 }
@@ -21,6 +22,7 @@ export default function HomeClient({
   profile,
   projects,
   skills,
+  experience,
   education,
   randomQuote
 }: HomeClientProps) {
@@ -47,7 +49,7 @@ export default function HomeClient({
       )}
       
       {/* All sections with pre-fetched data */}
-      <Experience />
+      <Experience experiences={experience} />
       <Skills skills={skills} />
       <Projects projects={projects} />
       <Education education={education} />

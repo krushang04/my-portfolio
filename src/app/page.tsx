@@ -1,6 +1,6 @@
 // Server component (no "use client" directive)
 import HomeClient from "./HomeClient";
-import { EducationItem, Quote } from "@/lib/types";
+import { EducationItem, Quote, Experience } from "@/lib/types";
 import { Project, GeneralSkill } from "@/lib/api";
 
 // Fetch all data server-side
@@ -13,12 +13,14 @@ async function getData() {
       profileRes,
       projectsRes,
       skillsRes,
+      experienceRes,
       educationRes,
       quotesRes
     ] = await Promise.all([
       fetch(`${baseUrl}/api/profile`, { cache: 'no-store' }),
       fetch(`${baseUrl}/api/projects`, { cache: 'no-store' }),
       fetch(`${baseUrl}/api/general-skills`, { cache: 'no-store' }),
+      fetch(`${baseUrl}/api/experience`, { cache: 'no-store' }),
       fetch(`${baseUrl}/api/education`, { cache: 'no-store' }),
       fetch(`${baseUrl}/api/quotes`, { cache: 'no-store' })
     ]);
@@ -28,12 +30,14 @@ async function getData() {
       profile,
       projects,
       skills,
+      experience,
       education,
       quotes
     ] = await Promise.all([
       profileRes.json(),
       projectsRes.json(),
       skillsRes.json(),
+      experienceRes.json(),
       educationRes.json(),
       quotesRes.json()
     ]);
@@ -45,6 +49,7 @@ async function getData() {
       profile,
       projects: projects as Project[],
       skills: skills as GeneralSkill[],
+      experience: experience as Experience[],
       education: education as EducationItem[],
       randomQuote: randomQuote as Quote
     };
@@ -55,6 +60,7 @@ async function getData() {
       profile: null,
       projects: [],
       skills: [],
+      experience: [],
       education: [],
       randomQuote: null
     };
@@ -72,10 +78,11 @@ export default async function Home() {
   
   // Pass the data to the client component
   return (
-    <HomeClient 
+    <HomeClient
       profile={data.profile}
       projects={sortedProjects}
       skills={data.skills}
+      experience={data.experience}
       education={data.education}
       randomQuote={data.randomQuote}
     />
